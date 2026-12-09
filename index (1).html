@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050b16">
+<title>JARVIS — Personal Assistant</title>
+<style>
+:root{--bg:#050b16;--panel:#081426;--blue:#168cff;--amber:#ffb21a;--muted:#9eb0c8;--line:#15365a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 43% 35%,#0a2341 0,#050b16 45%,#02050b 100%);color:#edf5ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:17px 20px;border-bottom:1px solid var(--line);box-shadow:0 2px 20px #087fff22}
+.brand{font-size:27px;font-weight:800;letter-spacing:6px;color:#ffd071;text-shadow:0 0 16px #ff9d18}
+.sub{font-size:11px;color:var(--muted);letter-spacing:1px}
+.online{font-size:12px;color:#ffd071;border:1px solid #6b4a16;border-radius:20px;padding:7px 11px}
+main{max-width:1000px;margin:auto;padding:20px;display:grid;grid-template-columns:1fr 300px;gap:18px}
+.core-area{min-height:490px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.core{width:min(66vw,290px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;border:3px solid #168cff;box-shadow:0 0 15px #168cff, inset 0 0 30px #168cff55,0 0 65px #168cff33}
+.core:before,.core:after{content:"";position:absolute;border-radius:50%;inset:13px;border:8px dashed #ffb21a;filter:drop-shadow(0 0 8px #ff9d18);animation:spin 22s linear infinite}
+.core:after{inset:31px;border:2px solid #168cff;animation:spin 14s linear infinite reverse}
+.wave{font-size:55px;color:#ffbf36;text-shadow:0 0 22px #ff9d18}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status{margin-top:25px;font-size:30px;letter-spacing:4px;font-weight:800;color:#ffd071}
+.prompt{color:#c4d2e4;margin:6px 0 18px}
+.states{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:12px}
+.states span{padding:8px 10px;border:1px solid var(--line);border-radius:20px}
+.states .active{color:#ffd071;border-color:#946419}
+.panel{background:#071426cc;border:1px solid #1266a8;border-radius:15px;padding:14px;min-height:360px;box-shadow:0 0 25px #007bff12}
+.panel h2{font-size:16px;margin:2px 0 12px}
+#chat{height:280px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.msg{padding:10px 12px;border-radius:12px;max-width:95%;font-size:13px;line-height:1.45}
+.user{align-self:flex-end;background:#10294a;border:1px solid #17518a}
+.jarvis{align-self:flex-start;background:#2a2113;border:1px solid #80500e}
+small{display:block;color:#9eb0c8;margin-top:4px}
+.composer{grid-column:1/-1;display:flex;gap:9px;align-items:center;border:1px solid #168cff;border-radius:30px;padding:9px;background:#061225}
+input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:white;padding:10px;font-size:15px}
+button{border:1px solid #99610f;background:#20190d;color:#ffd071;border-radius:24px;padding:11px 14px;font-weight:700}
+button:active{transform:scale(.97)}
+#mic{width:52px;height:52px;border:2px solid var(--amber);border-radius:50%;font-size:21px;background:#241a08}
+footer{text-align:center;color:#758ba8;font-size:11px;padding:8px 12px 20px}
+@media(max-width:700px){main{grid-template-columns:1fr;padding:14px;gap:12px}.core-area{min-height:350px}.core{width:220px}.panel{min-height:250px}#chat{height:180px}.composer{grid-column:1}.brand{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">JARVIS</div><div class="sub">YOUR PERSONAL AI ASSISTANT</div></div><div class="online">● SYSTEM ONLINE</div></header>
+<main>
+<section class="core-area">
+  <div class="core"><div class="wave">〰</div></div>
+  <div class="status" id="status">READY</div>
+  <div class="prompt">Your assistant interface is running.</div>
+  <div class="states"><span id="listenState">● Listening</span><span id="thinkState">◌ Thinking</span><span id="speakState">♫ Speaking</span></div>
+</section>
+<aside class="panel"><h2>▣ Chat Log</h2><div id="chat"><div class="msg jarvis">Hello! I'm your Jarvis prototype. Send me a message to test the interface.<small>Now</small></div></div></aside>
+<section class="composer">
+  <input id="message" type="text" placeholder="Type your message here..." autocomplete="off">
+  <button id="send">SEND</button>
+  <button id="mic" title="Voice input">🎙</button>
+</section>
+</main>
+<footer>THINK • SPEAK • ACHIEVE &nbsp; | &nbsp; HTTPS voice test build — AI connection not yet added</footer>
+<script>
+const chat=document.getElementById('chat'), input=document.getElementById('message'), statusEl=document.getElementById('status');
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;const t=document.createElement('small');t.textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});d.appendChild(t);chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
+function reply(q){
+ const s=q.toLowerCase();
+ if(s.includes('hello')||s.includes('hi')) return 'Hello! I am online and ready for your instructions.';
+ if(s.includes('your name')) return 'I am JARVIS, your personal assistant prototype.';
+ if(s.includes('time')) return 'The time on your device is '+new Date().toLocaleTimeString()+'.';
+ if(s.includes('date')) return 'Today is '+new Date().toLocaleDateString()+'.';
+ if(s.includes('help')) return 'I can test this chat interface, speak replies, and show the current date and time. My AI brain will be connected in a later stage.';
+ return 'I received your message. My AI brain has not been connected yet, so I cannot answer that fully. We will add an AI service in a later stage.';
+}
+function speak(text){if(!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=0.95;window.speechSynthesis.speak(u);}
+function send(){const q=input.value.trim();if(!q)return;add(q,'user');input.value='';statusEl.textContent='THINKING';document.getElementById('thinkState').classList.add('active');setTimeout(()=>{const a=reply(q);add(a,'jarvis');statusEl.textContent='READY';document.getElementById('thinkState').classList.remove('active');speak(a);},450);}
+document.getElementById('send').addEventListener('click',send);
+input.addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+document.getElementById('mic').addEventListener('click',()=>{
+ if (!SpeechRecognition) {
+   add('This browser does not support built-in speech recognition. You can still use keyboard voice typing.','jarvis');
+   input.focus();
+   return;
+ }
+ const recognition = new SpeechRecognition();
+ recognition.lang = 'en-US';
+ recognition.interimResults = false;
+ recognition.maxAlternatives = 1;
+ recognition.onstart = () => {
+   statusEl.textContent = 'LISTENING';
+   document.getElementById('listenState').classList.add('active');
+ };
+ recognition.onresult = (event) => {
+   input.value = event.results[0][0].transcript;
+   document.getElementById('listenState').classList.remove('active');
+   send();
+ };
+ recognition.onerror = (event) => {
+   statusEl.textContent = 'READY';
+   document.getElementById('listenState').classList.remove('active');
+   const messages = {
+     'not-allowed': 'Microphone access was blocked. Allow microphone access for this website in Chrome site settings.',
+     'service-not-allowed': 'The browser speech service is unavailable or blocked.',
+     'no-speech': 'No speech was detected. Please try again.',
+     'network': 'Speech recognition could not reach its recognition service. Check your internet connection.',
+     'audio-capture': 'No microphone audio could be captured.'
+   };
+   add(messages[event.error] || ('Voice recognition error: ' + event.error + '. You can use keyboard voice typing as a backup.'), 'jarvis');
+ };
+ recognition.onend = () => {
+   document.getElementById('listenState').classList.remove('active');
+   if (statusEl.textContent === 'LISTENING') statusEl.textContent = 'READY';
+ };
+ recognition.start();
+});
+</script>
+</body>
+</html>
